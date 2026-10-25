@@ -131,8 +131,12 @@ const Tickets = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '20px' }}>
           {tickets.map((ticket) => (
             <div key={ticket._id} style={{ border: '1px solid #ddd', padding: '15px', borderRadius: '8px' }}>
-              <h3 style={{ margin: '0 0 10px 0' }}>{ticket.title}</h3>
-              <p style={{ margin: '0 0 15px 0', color: '#555' }}>{ticket.description}</p>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <h3 style={{ margin: '0 0 10px 0' }}>{ticket.title}</h3>
+                <Link to={`/tickets/${ticket._id}`} style={{ padding: '5px 10px', background: '#e0e0e0', textDecoration: 'none', color: 'black', borderRadius: '4px' }}>
+                  Open Ticket &rarr;
+                </Link>
+              </div>
               
               <div style={{ display: 'flex', gap: '15px', fontSize: '0.9em', backgroundColor: '#f9f9f9', padding: '8px', borderRadius: '4px' }}>
                 <span><strong>Status:</strong> {ticket.status}</span>

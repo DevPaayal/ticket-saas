@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const http = require('http'); // 1. Import HTTP module
 const { Server } = require('socket.io'); // 2. Import Socket.io
+const messageRoutes = require('./routes/messageRoutes');
 
 const app = express();
 const server = http.createServer(app); // 3. Wrap Express with HTTP
@@ -18,6 +19,7 @@ const io = new Server(server, {
 
 app.use(cors());
 app.use(express.json());
+app.use('/api/messages', messageRoutes);
 
 // 5. Make 'io' available in all route controllers via req.io
 app.use((req, res, next) => {
@@ -35,6 +37,11 @@ io.on('connection', (socket) => {
     console.log(`User ${socket.id} joined workspace: ${organizationId}`);
   });
 
+  socket.on('joinTicket', (ticketId) => {
+    socket.join(ticketId);
+    console.log(`User ${socket.id} joined ticket: ${ticketId}`);
+  });
+  
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
   });
