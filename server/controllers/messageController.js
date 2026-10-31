@@ -1,14 +1,23 @@
 const Message = require('../models/Message');
+const Ticket = require('../models/Ticket');
 
 const getMessages = async (req, res) => {
   try {
     const { ticketId } = req.params;
+
+    // RBAC Security Check
+    if (req.user.role === 'customer') {
+      const ticket = await Ticket.findById(ticketId);
+      // If ticket doesn't exist, or doesn't belong to this customer, block access
+      if (!ticket || ticket.createdBy.toString() !== req.user.id) {
+        return res.status(403).json({ message: 'Access denied to this ticket' });
+      }
+    }
     
-    // Multi-tenancy: Only fetch messages if they belong to the user's organization
     const messages = await Message.find({ 
       ticketId, 
       organizationId: req.user.organizationId 
-    }).populate('senderId', 'name').sort({ createdAt: 1 }); // Oldest first (chat style)
+    }).populate('senderId', 'name').sort({ createdAt: 1 });
 
     res.json(messages);
   } catch (error) {

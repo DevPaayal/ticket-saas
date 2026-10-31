@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom'; 
 import { io } from 'socket.io-client';
 import api from '../api/axios';
 
@@ -7,6 +7,7 @@ const Tickets = () => {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [user, setUser] = useState(null); 
   const navigate = useNavigate();
 
   const [showForm, setShowForm] = useState(false);
@@ -15,7 +16,6 @@ const Tickets = () => {
   const [priority, setPriority] = useState('low');
 
   useEffect(() => {
-    // Fetch initial tickets
     const fetchTickets = async () => {
       try {
         const response = await api.get('/tickets');
@@ -29,13 +29,15 @@ const Tickets = () => {
 
     fetchTickets();
 
-    const user = JSON.parse(localStorage.getItem('user'));
+    const currentUser = JSON.parse(localStorage.getItem('user'));
     
-    if (!user || !user.organizationId) return;
+    if (!currentUser || !currentUser.organizationId) return;
+
+    setUser(currentUser);
 
     const socket = io('http://localhost:5000');
 
-    socket.emit('joinWorkspace', user.organizationId);
+    socket.emit('joinWorkspace', currentUser.organizationId);
 
     socket.on('newTicket', (newTicket) => {
       setTickets((prevTickets) => [newTicket, ...prevTickets]);
@@ -46,7 +48,6 @@ const Tickets = () => {
     };
   }, []);
 
-
   const handleLogout = () => {
     localStorage.removeItem('user'); 
     navigate('/login'); 
@@ -55,17 +56,12 @@ const Tickets = () => {
   const handleCreateTicket = async (e) => {
     e.preventDefault();
     try {
-      // Send data to the protected backend route
-      const response = await api.post('/tickets', {
+      await api.post('/tickets', {
         title,
         description,
         priority
       });
       
-      // Add the new ticket to the top of the list in the UI
-      setTickets([response.data, ...tickets]);
-      
-      // Reset form and hide it
       setTitle('');
       setDescription('');
       setPriority('low');
@@ -81,7 +77,15 @@ const Tickets = () => {
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>Workspace Tickets</h2>
+        <div>
+          <h2 style={{ margin: '0' }}>Workspace Tickets</h2>
+          {/* Display the user role below the title */}
+          {user && (
+            <small style={{ color: '#666', textTransform: 'uppercase', fontWeight: 'bold' }}>
+              Logged in as: {user.role}
+            </small>
+          )}
+        </div>
         <div>
           {/* Toggle the form visibility */}
           <button 

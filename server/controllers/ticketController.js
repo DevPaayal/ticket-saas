@@ -23,10 +23,16 @@ const createTicket = async (req, res) => {
 
 const getTickets = async (req, res) => {
   try {
-    const tickets = await Ticket.find({ organizationId: req.user.organizationId })
-      .populate('createdBy', 'name email') 
+    let query = { organizationId: req.user.organizationId };
+
+    if (req.user.role === 'customer') {
+      query.createdBy = req.user.id;
+    }
+
+    const tickets = await Ticket.find(query)
+      .populate('createdBy', 'name email')
       .populate('assignedTo', 'name email')
-      .sort({ createdAt: -1 }); 
+      .sort({ createdAt: -1 });
 
     res.json(tickets);
   } catch (error) {
