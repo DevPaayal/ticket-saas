@@ -5,6 +5,7 @@ const cors = require('cors');
 const http = require('http'); // 1. Import HTTP module
 const { Server } = require('socket.io'); // 2. Import Socket.io
 const messageRoutes = require('./routes/messageRoutes');
+const userRoutes = require('./routes/userRoutes');
 
 const app = express();
 const server = http.createServer(app); // 3. Wrap Express with HTTP
@@ -19,7 +20,6 @@ const io = new Server(server, {
 
 app.use(cors());
 app.use(express.json());
-app.use('/api/messages', messageRoutes);
 
 // 5. Make 'io' available in all route controllers via req.io
 app.use((req, res, next) => {
@@ -52,6 +52,8 @@ const ticketRoutes = require('./routes/ticketRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/tickets', ticketRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/users', userRoutes);
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MongoDB Connected successfully'))

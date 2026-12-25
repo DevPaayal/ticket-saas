@@ -29,12 +29,14 @@ const register = async (req, res) => {
     // 2. Handle Organization (Create new if this is a new tenant)
     const slug = organizationName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     let organization = await Organization.findOne({ slug });
+    let isNewOrg = false;
     
     if (!organization) {
       organization = await Organization.create({ 
-        name: organizationName, 
-        slug 
+      name: organizationName, 
+      slug 
       });
+      isNewOrg = true;
     }
 
     // 3. Hash the password
@@ -46,7 +48,7 @@ const register = async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      role: 'admin', // First user of an org defaults to admin
+      role: isNewOrg ? 'admin' : 'customer', // Only the org creator is admin
       organizationId: organization._id
     });
 
@@ -55,6 +57,7 @@ const register = async (req, res) => {
       _id: user._id,
       name: user.name,
       email: user.email,
+      role: user.role,
       organizationId: user.organizationId,
       token: generateToken(user)
     });

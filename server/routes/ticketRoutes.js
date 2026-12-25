@@ -1,11 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { createTicket, getTickets } = require('../controllers/ticketController');
+const { createTicket, getTickets, getTicketById, updateTicket } = require('../controllers/ticketController');
 const { protect } = require('../middleware/auth');
 
-// Apply 'protect' to both GET and POST requests on the root '/' route
 router.route('/')
   .get(protect, getTickets)
   .post(protect, createTicket);
+
+router.route('/:id')
+  .get(protect, getTicketById)
+  .patch(protect, updateTicket);
 
 module.exports = router;

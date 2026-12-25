@@ -41,4 +41,51 @@ const getTickets = async (req, res) => {
   }
 };
 
-module.exports = { createTicket, getTickets };
+const getTicketById = async (req, res) => {
+  try {
+    const ticket = await Ticket.findOne({ 
+      _id: req.params.id, 
+      organizationId: req.user.organizationId 
+    })
+    .populate('createdBy', 'name email')
+    .populate('assignedTo', 'name email');
+    
+    if (!ticket) return res.status(404).json({ message: 'Ticket not found' });
+    res.json(ticket);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to fetch ticket' });
+  }
+};
+
+const updateTicket = async (req, res) => {
+  try {
+    const { status, assignedTo } = req.body;
+    const ticket = await Ticket.findOne({ 
+      _id: req.params.id, 
+      organizationId: req.user.organizationId 
+    });
+
+    if (!ticket) return res.status(404).json({ message: 'Ticket not found' });
+
+    if (req.user.role === 'customer' && assignedTo) {
+      return res.status(403).json({ message: 'Customers cannot assign tickets' });
+    }
+
+    if (status) ticket.status = status;
+    if (assignedTo) ticket.assignedTo = assignedTo;
+
+    await ticket.save();
+
+    const updatedTicket = await Ticket.findById(ticket._id)
+      .populate('createdBy', 'name email')
+      .populate('assignedTo', 'name email');
+
+    req.io.to(req.user.organizationId).emit('ticketUpdated', updatedTicket);
+
+    res.json(updatedTicket);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to update ticket' });
+  }
+};
+
+module.exports = { createTicket, getTickets, getTicketById, updateTicket };
