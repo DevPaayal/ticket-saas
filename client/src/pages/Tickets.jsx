@@ -37,7 +37,7 @@ const Tickets = () => {
 
     setUser(currentUser);
 
-    const socket = io('http://localhost:5000');
+    const socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000');
     socket.emit('joinWorkspace', currentUser.organizationId);
 
     socket.on('newTicket', (newTicket) => {

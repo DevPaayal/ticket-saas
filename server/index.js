@@ -13,7 +13,7 @@ const server = http.createServer(app); // 3. Wrap Express with HTTP
 // 4. Initialize Socket.io with CORS
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173", // Your React app URL
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
     methods: ["GET", "POST"]
   }
 });

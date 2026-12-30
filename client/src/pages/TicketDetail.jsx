@@ -39,7 +39,7 @@ const TicketDetail = () => {
     };
     fetchData();
 
-    const socket = io('http://localhost:5000');
+    const socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000');
     socket.emit('joinTicket', id);
     socket.emit('joinWorkspace', currentUser.organizationId);
 
